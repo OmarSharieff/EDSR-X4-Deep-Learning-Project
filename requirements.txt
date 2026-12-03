@@ -1,0 +1,44 @@
+
+# ==========================================
+# EDSR-X4 Deep Learning Project
+# Python 3.11 recommended
+# ==========================================
+
+# Deep Learning
+torch
+torchvision
+
+# Numerical Computing
+numpy
+scipy
+
+# Image Processing
+Pillow
+opencv-python-headless
+scikit-image
+
+# Perceptual Evaluation
+lpips
+
+# Data Analysis
+pandas
+
+# Visualization
+matplotlib
+
+# Training Monitoring
+tensorboard
+tqdm
+
+# Configuration Management
+PyYAML
+
+# Dataset Downloading
+requests
+
+# Jupyter Environment
+jupyter
+ipykernel
+
+# Testing
+pytest

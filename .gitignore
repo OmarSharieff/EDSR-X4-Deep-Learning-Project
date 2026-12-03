@@ -1,0 +1,118 @@
+
+# ==========================================
+# Python
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+build/
+dist/
+
+# ==========================================
+# Virtual Environments
+# ==========================================
+.venv/
+venv/
+env/
+ENV/
+
+# ==========================================
+# Environment Variables and Credentials
+# ==========================================
+.env
+.env.*
+!.env.example
+credentials.json
+secrets.json
+
+# ==========================================
+# Dataset
+# ==========================================
+data/DIV2K/
+*.zip
+*.tar
+*.tar.gz
+
+# ==========================================
+# Model Weights and Checkpoints
+# ==========================================
+*.pth
+*.pt
+*.ckpt
+*.onnx
+*.safetensors
+
+checkpoints/*
+!checkpoints/.gitkeep
+
+# ==========================================
+# Training Logs
+# ==========================================
+logs/*
+!logs/.gitkeep
+runs/
+wandb/
+*.log
+events.out.tfevents.*
+
+# ==========================================
+# Generated Images
+# ==========================================
+results/reconstructed_images/**
+!results/reconstructed_images/**/
+!results/reconstructed_images/**/.gitkeep
+
+# ==========================================
+# Jupyter Notebook
+# ==========================================
+.ipynb_checkpoints/
+
+# ==========================================
+# IDE and Editor Files
+# ==========================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*.code-workspace
+
+# ==========================================
+# Operating System Files
+# ==========================================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ==========================================
+# Testing and Coverage
+# ==========================================
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# ==========================================
+# Temporary Files
+# ==========================================
+tmp/
+temp/
+*.tmp
+*.bak
+
+# ==========================================
+# LaTeX Generated Files
+# ==========================================
+*.aux
+*.out
+*.toc
+*.bbl
+*.blg
+*.synctex.gz
+
+# ==========================================
+# Google Colab
+# ==========================================
+content/
+drive/
