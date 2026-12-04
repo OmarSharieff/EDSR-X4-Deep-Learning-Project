@@ -140,7 +140,7 @@ The dataset is not included in this repository.
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/<OWNER>/EDSR-X4-Deep-Learning-Project.git
+git clone https://github.com/OmarSharieff/EDSR-X4-Deep-Learning-Project
 cd EDSR-X4-Deep-Learning-Project
 ```
 
