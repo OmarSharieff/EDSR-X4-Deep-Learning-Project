@@ -1,0 +1,71 @@
+
+# ==========================================
+# EDSR-baseline X4 — Main Configuration
+# ==========================================
+
+model:
+  name: EDSR-baseline
+  scale: 4
+  in_channels: 3
+  out_channels: 3
+  num_res_blocks: 16
+  num_features: 64
+  kernel_size: 3
+  residual_scale: 1.0
+  rgb_range: 1.0
+
+# ==========================================
+# Dataset Settings
+# ==========================================
+
+dataset:
+  name: DIV2K
+  root_dir: data/DIV2K
+  lr_patch_size: 40
+  patches_per_image: 20
+  augmentation: true
+  num_workers: 0
+
+# ==========================================
+# Training Settings
+# ==========================================
+
+training:
+  epochs: 100
+  batch_size: 16
+  loss: L1
+  optimizer: Adam
+  learning_rate: 0.0001
+  beta1: 0.9
+  beta2: 0.999
+  epsilon: 0.00000001
+  seed: 42
+
+# ==========================================
+# Learning Rate Scheduler
+# ==========================================
+
+scheduler:
+  type: StepLR
+  step_size: 50
+  gamma: 0.5
+
+# ==========================================
+# Evaluation Settings
+# ==========================================
+
+evaluation:
+  metrics:
+    - PSNR
+    - SSIM
+    - LPIPS
+
+  self_ensemble: false
+
+# ==========================================
+# Checkpoint Settings
+# ==========================================
+
+checkpoint:
+  save_dir: checkpoints
+  save_every_epoch: true
