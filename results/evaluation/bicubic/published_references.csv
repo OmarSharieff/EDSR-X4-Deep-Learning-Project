@@ -1,0 +1,4 @@
+method,psnr,ssim,lpips,source,dataset,protocol
+Bicubic,26.66,0.8521,,Lim et al. 2017 Table 3,DIV2K validation x4,Published; exact demo-code conventions not independently verified
+A+,27.7,0.8736,,Lim et al. 2017 Table 3,DIV2K validation x4,Published; exact demo-code conventions not independently verified
+VDSR,28.17,0.8841,,Lim et al. 2017 Table 3,DIV2K validation x4,Published; exact demo-code conventions not independently verified
