@@ -1,0 +1,2 @@
+method,n_images,color,border,quantization,lpips_net,psnr,ssim,lpips
+bicubic,2,rgb,4,8-bit,disabled,30.569890685022877,0.8332504630088806,
