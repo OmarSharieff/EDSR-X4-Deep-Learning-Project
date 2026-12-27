@@ -43,8 +43,8 @@ data/DIV2K/
 *.onnx
 *.safetensors
 
-checkpoints/*
-!checkpoints/.gitkeep
+# Allow trained model checkpoints
+!checkpoints/*.pth
 
 # ==========================================
 # Training Logs
