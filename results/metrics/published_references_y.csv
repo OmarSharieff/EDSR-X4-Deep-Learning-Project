@@ -1,0 +1,5 @@
+method,psnr,ssim,lpips,source,dataset,protocol
+Bicubic,28.11,0.775,,Anwar et al. A Deep Journey into Super-resolution: A Survey. Table 3. arXiv:1904.07523,DIV2K validation x4,Published; color space not stated in the source
+Bicubic,28.1,0.7745,,Bhardwaj et al. Collapsible Linear Blocks for Super-Efficient Super Resolution (SESR). Table 2. arXiv:2103.09404,DIV2K validation x4,Published; Y channel
+SRCNN,29.33,0.809,,Anwar et al. A Deep Journey into Super-resolution: A Survey. Table 3. arXiv:1904.07523,DIV2K validation x4,Published; color space not stated in the source
+VDSR,29.82,0.824,,Bhardwaj et al. Collapsible Linear Blocks for Super-Efficient Super Resolution (SESR). Table 2. arXiv:2103.09404,DIV2K validation x4,Published; Y channel; same value in arXiv:1904.07523
