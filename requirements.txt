@@ -1,44 +1,23 @@
 
-# ==========================================
 # EDSR-X4 Deep Learning Project
-# Python 3.11 recommended
-# ==========================================
+# Python 3.11.9
+#
+# Install CUDA-enabled PyTorch separately:
+# python -m pip install torch==2.15.0+cu132 torchvision==0.29.2+cu132 --index-url https://download.pytorch.org/whl/cu132
+#
+# Then install:
+# python -m pip install -r requirements.txt
 
-# Deep Learning
-torch
-torchvision
-
-# Numerical Computing
-numpy
-scipy
-
-# Image Processing
-Pillow
-opencv-python-headless
-scikit-image
-
-# Perceptual Evaluation
-lpips
-
-# Data Analysis
-pandas
-
-# Visualization
-matplotlib
-
-# Training Monitoring
-tensorboard
-tqdm
-
-# Configuration Management
-PyYAML
-
-# Dataset Downloading
-requests
-
-# Jupyter Environment
-jupyter
-ipykernel
-
-# Testing
-pytest
+numpy==2.4.6
+scipy==1.17.1
+Pillow==13.0.0
+opencv-python-headless==5.1.0.95
+scikit-image==0.26.0
+lpips==0.1.4
+pandas==3.1.2
+matplotlib==3.11.2
+tensorboard==2.22.0
+tqdm==4.70.1
+PyYAML==6.0.4
+requests==2.34.2
+pytest==9.2.0
