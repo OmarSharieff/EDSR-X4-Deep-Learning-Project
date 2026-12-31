@@ -1,4 +1,5 @@
 """Image quality metrics for one full RGB image pair at a time."""
+from pathlib import Path
 import torch
 from skimage.metrics import peak_signal_noise_ratio, structural_similarity
 
@@ -40,7 +41,14 @@ class ImageMetrics:
         if use_lpips:
             # Initialize once, not once per image. First use may download weights.
             import lpips
-            self.perceptual_model = lpips.LPIPS(net='alex', version='0.1').to(device).eval()
+            # The weights file shipped with lpips uses an old format that recent
+            # PyTorch versions refuse by default, so we load it ourselves.
+            # weights_only=False is safe here: the file comes from the lpips package.
+            model = lpips.LPIPS(net='alex', version='0.1', pretrained=False, pnet_rand=False)
+            path = Path(lpips.__file__).parent / 'weights' / 'v0.1' / 'alex.pth'
+            weights = torch.load(path, map_location='cpu', weights_only=False)
+            model.load_state_dict(weights, strict=False)
+            self.perceptual_model = model.to(device).eval()
 
     @torch.no_grad()
     def calculate(self, sr, hr):
