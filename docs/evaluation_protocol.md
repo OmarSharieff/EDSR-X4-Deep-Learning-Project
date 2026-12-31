@@ -1,15 +1,48 @@
-# Phase 4 evaluation protocol
+# Final evaluation protocol
 
-Evaluate all 100 DIV2K validation pairs, x4, batch size 1, no augmentation or patch inference. Clamp and round both images to 8-bit, crop 4 HR pixels from each edge, and calculate per-image PSNR and Gaussian SSIM (11-pixel window, sigma 1.5, population covariance). Average scores equally over images. Default RGB; use `--color y` for limited-range luminance PSNR/SSIM. LPIPS always uses cropped RGB, original LPIPS AlexNet v0.1 with normalize=True. No resizing for metrics. First LPIPS use may require internet to download pretrained weights. Use identical settings for all locally measured methods. Published values from Lim et al. (2017), Table 3, are separate references; exact demo-code conventions are not independently verified. A+ and VDSR are not reimplemented. Missing LPIPS is unverified, not zero. Bicubic uses PyTorch interpolation, which need not exactly match MATLAB. Final scores require trained weights and all 100 images, with LPIPS enabled.
+## Locally measured results
 
-## Run from repository root
+All locally measured results use the same DIV2K validation image IDs and the same project metric implementation. The evaluation pipeline performs full-image ×4 inference (not patch inference), clamps predictions to [0,1], rounds prediction and reference to 8-bit values, removes four HR pixels from each image border, and averages per-image metrics equally.
 
-```bash
-python -m pytest tests/test_metrics.py tests/test_baselines.py -v
-python -m scripts.evaluate_baselines --limit 2 --skip-lpips --output-dir results/evaluation/smoke
+- RGB PSNR and Gaussian SSIM are the primary local metrics.
+- SSIM uses an 11-pixel window, sigma 1.5, and population covariance (`use_sample_covariance=False`).
+- LPIPS uses AlexNet v0.1 with the package's learned calibration layers and ImageNet-pretrained AlexNet trunk. Inputs are RGB in [0,1] with `normalize=True`.
+- `--color y` computes limited-range BT.601 luminance PSNR/SSIM using the coefficients implemented in `src/evaluation/metrics.py`. LPIPS remains RGB in this mode.
+- Bicubic uses PyTorch `F.interpolate(mode="bicubic", align_corners=False)`, not MATLAB's imresize implementation.
+
+Do not describe the Y-channel LPIPS field as a Y-only metric. It is the same RGB LPIPS result recorded alongside Y-channel PSNR/SSIM.
+
+## Published literature values
+
+Published values are reported in a separate literature table and must not be presented as locally re-evaluated results. Values from different papers may use different color conversion, image border, interpolation, quantization, SSIM, and benchmark conventions. The exact metric implementation for the Lim et al. (2017) Table 3 values has not been reproduced here. Treat those values as contextual references, not a strict apples-to-apples numerical comparison.
+
+A+ and VDSR were not reimplemented in this project. No LPIPS values are available for the cited published references in the repository; leave these cells blank rather than treating missing values as zero.
+
+## Commands
+
+Run a full RGB Bicubic evaluation:
+
+```powershell
 python -m scripts.evaluate_baselines
-python -m scripts.evaluate --checkpoint checkpoints/best_model.pth
-python -m scripts.generate_figures
 ```
 
-Use `--root-dir` for external datasets, `--device cpu` if necessary, and separate output folders for alternative protocols. `--skip-lpips` and `--limit` are debugging options only. Full-image EDSR inference may need substantial GPU memory. If it fails, try CPU or document a verified tiled inference implementation in a later phase; do not resize validation images. Saved figures include a common center crop; choose informative texture regions for the report. Reference comparison: https://openaccess.thecvf.com/content_cvpr_2017_workshops/w12/html/Lim_Enhanced_Deep_Residual_CVPR_2017_paper.html
+Run a full RGB EDSR evaluation:
+
+```powershell
+python -m scripts.evaluate --checkpoint checkpoints/best_model.pth
+```
+
+Run Y-channel PSNR/SSIM (LPIPS remains RGB):
+
+```powershell
+python -m scripts.evaluate_baselines --color y --output-dir results/evaluation/bicubic_y
+python -m scripts.evaluate --checkpoint checkpoints/best_model.pth --color y --output-dir results/evaluation/edsr_y
+```
+
+Run per-image analysis:
+
+```powershell
+python -m scripts.analyze_results --bicubic-dir results/evaluation/bicubic --edsr-dir results/evaluation/edsr --output-dir results/analysis
+```
+
+Limited or LPIPS-disabled runs are debugging only and must use an explicit separate output directory. Existing non-empty output directories are protected; use `--overwrite` only when intentionally replacing their contents. Never use smoke-test results in the final report.

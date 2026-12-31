@@ -1,54 +1,38 @@
-
-# ==========================================
 # Python
-# ==========================================
 __pycache__/
 *.py[cod]
-*$py.class
 *.egg-info/
 build/
 dist/
 
-# ==========================================
-# Virtual Environments
-# ==========================================
+# Virtual environments
 .venv/
 venv/
 env/
 ENV/
 
-# ==========================================
-# Environment Variables and Credentials
-# ==========================================
+# Credentials
 .env
 .env.*
 !.env.example
 credentials.json
 secrets.json
 
-# ==========================================
 # Dataset
-# ==========================================
 data/DIV2K/
 *.zip
 *.tar
 *.tar.gz
 
-# ==========================================
-# Model Weights and Checkpoints
-# ==========================================
+# Model weights (retain submitted checkpoints)
 *.pth
 *.pt
 *.ckpt
 *.onnx
 *.safetensors
-
-# Allow trained model checkpoints
 !checkpoints/*.pth
 
-# ==========================================
-# Training Logs
-# ==========================================
+# Logs and temporary runs
 logs/*
 !logs/.gitkeep
 runs/
@@ -56,54 +40,33 @@ wandb/
 *.log
 events.out.tfevents.*
 
-# ==========================================
-# Generated Images
-# ==========================================
-results/reconstructed_images/**
-!results/reconstructed_images/**/
-!results/reconstructed_images/**/.gitkeep
+# Smoke tests and audit-only outputs
+results/evaluation/smoke/
+results/evaluation/edsr_smoke/
+results/audit/
 
-# ==========================================
-# Jupyter Notebook
-# ==========================================
+# Jupyter / IDE / OS
 .ipynb_checkpoints/
-
-# ==========================================
-# IDE and Editor Files
-# ==========================================
 .vscode/
 .idea/
-*.swp
-*.swo
-*.code-workspace
-
-# ==========================================
-# Operating System Files
-# ==========================================
 .DS_Store
 Thumbs.db
 desktop.ini
 
-# ==========================================
-# Testing and Coverage
-# ==========================================
+# Test / cache
 .pytest_cache/
 .coverage
 htmlcov/
 .mypy_cache/
 .ruff_cache/
 
-# ==========================================
-# Temporary Files
-# ==========================================
+# Temporary
 tmp/
 temp/
 *.tmp
 *.bak
 
-# ==========================================
-# LaTeX Generated Files
-# ==========================================
+# LaTeX generated files
 *.aux
 *.out
 *.toc
@@ -111,8 +74,6 @@ temp/
 *.blg
 *.synctex.gz
 
-# ==========================================
-# Google Colab
-# ==========================================
+# Colab
 content/
 drive/
