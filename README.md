@@ -53,9 +53,9 @@ The base seed is set initially, and each epoch uses a seed derived from the base
 Training completed 100 epochs. Training L1 loss decreased from 0.039110 (epoch 1) to 0.024600 (epoch 100), a reduction of approximately 37.10%. The best checkpoint was selected at epoch 96 with validation PSNR 28.7892 dB and SSIM 0.8136. The training history is stored in `checkpoints/training_history.csv`.
 
 - `checkpoints/best_model.pth`: inference-ready model weights from epoch 96.
-- `checkpoints/latest_checkpoint.pth`: resumable state after epoch 100, including optimizer, scheduler, history, best weights, configuration and run signature.
+- `checkpoints/training_history.csv`: training metrics recorded across all 100 epochs.
 
-The standalone best weights were verified to match the best weights stored in the resumable checkpoint.
+The complete resumable checkpoint from epoch 100 (including optimizer and scheduler states, history, configuration and run signature) is retained separately by the project team and is not included in the submission. Its embedded best weights were verified to match the submitted `best_model.pth`.
 
 The model was trained locally using Windows 11, Python 3.11.9, PyTorch 2.15.0+cu132, Torchvision 0.29.2+cu132, CUDA runtime 13.2 and an NVIDIA GeForce RTX 4060 Laptop GPU with 8 GB VRAM. These are the recorded experiment environment versions.
 
@@ -68,11 +68,24 @@ git clone https://github.com/OmarSharieff/EDSR-X4-Deep-Learning-Project.git
 cd EDSR-X4-Deep-Learning-Project
 ```
 
-Create and activate a Python 3.11 virtual environment on Windows:
+Create a Python 3.11 virtual environment on Windows (skip creation if it already exists):
+
+```bash
+python -m venv .venv
+```
+
+Activate it using the command appropriate for your terminal.
+
+PowerShell:
 
 ```powershell
-python -m venv .venv
 .\.venv\Scripts\Activate.ps1
+```
+
+Git Bash on Windows:
+
+```bash
+source .venv/Scripts/activate
 ```
 
 Install PyTorch and Torchvision separately. For the recorded CUDA environment, with a compatible NVIDIA driver:
@@ -118,7 +131,7 @@ Training produces `best_model.pth`, `latest_checkpoint.pth` and `training_histor
 python -m scripts.train --config configs/edsr_x4.yaml --device cuda --epochs 100 --batch-size 16 --num-workers 0 --save-dir runs/reproduction --resume runs/reproduction/latest_checkpoint.pth
 ```
 
-Resume from the checkpoint in the same output directory, using matching model and training settings. `--epochs` is the total target epoch count, not the number of additional epochs. The committed latest checkpoint already contains a completed 100-epoch run.
+Resume from the checkpoint in the same output directory, using matching model and training settings. `--epochs` is the total target epoch count, not the number of additional epochs.
 
 ### 4.4 Evaluate all 100 validation images (RGB)
 
@@ -234,7 +247,7 @@ The curated comparisons show the LR input, Bicubic reconstruction, EDSR reconstr
 
 ```text
 EDSR-X4-Deep-Learning-Project/
-├── checkpoints/          # Trained weights, resumable state, training history
+├── checkpoints/          # Best model weights and training history
 ├── configs/              # edsr_x4.yaml
 ├── results/
 │   ├── analysis/         # RGB gains

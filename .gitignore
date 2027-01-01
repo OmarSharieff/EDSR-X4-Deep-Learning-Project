@@ -30,7 +30,7 @@ data/DIV2K/
 *.ckpt
 *.onnx
 *.safetensors
-!checkpoints/*.pth
+!checkpoints/best_model.pth
 
 # Logs and temporary runs
 logs/*
