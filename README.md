@@ -1,497 +1,292 @@
 # EDSR-X4: Single-Image Super-Resolution
 
-![Python](https://img.shields.io/badge/Python-3.11-blue)
-![PyTorch](https://img.shields.io/badge/PyTorch-2.15.0%2Bcu132-ee4c2c)
-![Dataset](https://img.shields.io/badge/Dataset-DIV2K-green)
-![Scale](https://img.shields.io/badge/Super--Resolution-%C3%974-purple)
-![Status](https://img.shields.io/badge/Implementation-Completed-success)
+PyTorch implementation of the Enhanced Deep Residual Network (EDSR) single-scale baseline for ×4 single-image super-resolution (SISR). Developed for the Deep Learning course at Vrije Universiteit Brussel (VUB), academic year 2026–2027.
 
-A PyTorch implementation of an Enhanced Deep Residual Network (EDSR) for ×4 Single-Image Super-Resolution (SISR). The model is trained from scratch using the DIV2K dataset and evaluated against Bicubic interpolation on the 100-image DIV2K validation set.
+The network was trained from scratch on DIV2K and evaluated on all 100 validation images against locally implemented Bicubic interpolation. Published baseline results are provided separately for context.
 
-Developed as part of the Deep Learning course at Vrije Universiteit Brussel (VUB), academic year 2026–2027.
+## 1. Model and dataset
 
----
+The model follows the EDSR baseline architecture described by Lim et al. (2017), using residual learning without batch normalization. A shallow convolution extracts features, 16 residual blocks learn features in LR space, a global skip connection preserves shallow features, and two ×2 PixelShuffle stages reconstruct an RGB image at ×4 resolution. Fixed RGB mean subtraction and addition are performed within the model.
 
-## 1. Project Overview
-
-Single-Image Super-Resolution (SISR) aims to reconstruct a high-resolution (HR) image from a low-resolution (LR) input.
-
-This project implements an EDSR-baseline-style architecture that learns to reconstruct RGB images at four times the original spatial resolution.
-
-The main objectives are:
-
-- Implement the EDSR architecture using PyTorch.
-- Develop an aligned LR-HR image preprocessing pipeline.
-- Train the network using the DIV2K dataset.
-- Implement ×4 image reconstruction.
-- Evaluate reconstruction quality using PSNR, SSIM and LPIPS.
-- Compare EDSR against Bicubic interpolation.
-- Conduct quantitative and qualitative performance analysis.
-- Ensure reproducibility through documented configurations, checkpoints and evaluation procedures.
-
-**Project status:** Model implementation, training and experimental evaluation are completed. The academic report and presentation are separate deliverables.
-
-## 2. Model Architecture
-
-The project implements the baseline configuration of Enhanced Deep Residual Networks (EDSR), based on Lim et al. (2017).
-
-The architecture consists of:
-
-- Shallow feature extraction using a convolutional layer.
-- 16 residual blocks.
-- 64 feature channels.
-- Two convolutional layers within each residual block.
-- Local residual connections.
-- Global residual connection.
-- Two successive ×2 PixelShuffle upsampling stages.
-- Final RGB reconstruction layer.
-
-Batch normalization is omitted, following the EDSR design.
-
-### Architecture Configuration
-
-| Parameter | Value |
-|---|---|
-| Architecture | EDSR-baseline |
-| Upscaling factor | ×4 |
-| Input channels | 3 |
-| Output channels | 3 |
+| Architecture setting | Value |
+|---|---:|
+| Input/output channels | 3 / 3 |
 | Residual blocks | 16 |
 | Feature channels | 64 |
 | Kernel size | 3 × 3 |
-| Batch normalization | None |
-| Upsampling | PixelShuffle |
+| Residual scaling | 1.0 |
+| Upsampling | Two ×2 PixelShuffle stages |
 | Trainable parameters | 1,517,571 |
 
-The implemented architecture produces an output with four times the height and width of the input image.
+We use the official [DIV2K dataset](https://data.vision.ee.ethz.ch/cvl/DIV2K/) with 800 training pairs and 100 validation pairs. The four required archives are `DIV2K_train_HR.zip`, `DIV2K_train_LR_bicubic_X4.zip`, `DIV2K_valid_HR.zip` and `DIV2K_valid_LR_bicubic_X4.zip`. The dataset is not included in Git.
 
-For further details, see [`docs/architecture.md`](docs/architecture.md).
+Expected directory layout after extraction:
 
-## 3. Dataset
+```text
+data/DIV2K/
+├── DIV2K_train_HR/
+├── DIV2K_train_LR_bicubic/X4/
+├── DIV2K_valid_HR/
+└── DIV2K_valid_LR_bicubic/X4/
+```
 
-The project uses the [DIV2K dataset](https://data.vision.ee.ethz.ch/cvl/DIV2K/), which contains high-resolution images and corresponding bicubic-downsampled low-resolution images.
+Training uses 20 dynamically sampled, aligned patch pairs per training image (16,000 samples per epoch), with LR patches of 40 × 40 pixels and corresponding HR patches of 160 × 160 pixels. Random horizontal flips and rotations by multiples of 90° are applied identically to both images. Images are converted to RGB float32 tensors in [0, 1]. Small HR dimension remainders are cropped from the bottom and right edges, assuming top-left alignment of the official pairs. Validation uses complete aligned images without random augmentation or patch cropping.
 
-The following dataset splits are used:
+## 2. Training configuration and checkpoints
 
-| Split | Number of images |
-|---|---:|
-| Training | 800 |
-| Validation | 100 |
-
-### Required Dataset Archives
-
-- `DIV2K_train_HR.zip`
-- `DIV2K_train_LR_bicubic_X4.zip`
-- `DIV2K_valid_HR.zip`
-- `DIV2K_valid_LR_bicubic_X4.zip`
-
-The dataset is not included in this repository.
-
-### Data Preprocessing
-
-| Parameter | Value |
-|---|---|
-| Upscaling factor | ×4 |
-| LR patch size | 40 × 40 |
-| HR patch size | 160 × 160 |
-| Patches per training image | 20 |
-| Total training patches | 16,000 |
-| Image format | RGB |
-| Pixel range | [0, 1] |
-
-Training patches are extracted dynamically from corresponding LR-HR image coordinates.
-
-Paired augmentation includes random horizontal flips and rotations by multiples of 90 degrees. The same transformations are applied to both LR and HR images.
-
-Validation is performed using complete images without random cropping or augmentation.
-
-For dataset installation and verification instructions, see [`data/README.md`](data/README.md).
-
-## 4. Training Configuration
-
-The EDSR model was trained from scratch using the following configuration.
-
-| Parameter | Value |
+| Setting | Value |
 |---|---|
 | Epochs | 100 |
 | Batch size | 16 |
-| Loss function | L1 Loss |
+| Loss | L1 (mean absolute error) |
 | Optimizer | Adam |
 | Initial learning rate | 0.0001 |
-| Adam beta values | (0.9, 0.999) |
+| Adam betas | (0.9, 0.999) |
 | Adam epsilon | 1e-8 |
-| Learning-rate scheduler | StepLR |
-| Scheduler step size | 50 epochs |
-| Scheduler gamma | 0.5 |
-| Random seed | 42 |
+| Scheduler | StepLR, step size 50, gamma 0.5 |
+| Base random seed | 42 |
+| DataLoader workers | 0 |
+| Self-ensemble | Disabled |
 
-### Training Performance
+The base seed is set initially, and each epoch uses a seed derived from the base seed and epoch number. Validation during training uses RGB PSNR and SSIM; LPIPS is reserved for final evaluation. The best checkpoint is selected by mean validation RGB PSNR.
 
-The training process completed 100 epochs.
+Training completed 100 epochs. Training L1 loss decreased from 0.039110 (epoch 1) to 0.024600 (epoch 100), a reduction of approximately 37.10%. The best checkpoint was selected at epoch 96 with validation PSNR 28.7892 dB and SSIM 0.8136. The training history is stored in `checkpoints/training_history.csv`.
 
-The best checkpoint was obtained at epoch 96.
+- `checkpoints/best_model.pth`: inference-ready model weights from epoch 96.
+- `checkpoints/latest_checkpoint.pth`: resumable state after epoch 100, including optimizer, scheduler, history, best weights, configuration and run signature.
 
-| Metric | Initial | Best / Final |
-|---|---:|---:|
-| Training L1 loss | 0.039110 | 0.024600 |
-| Validation PSNR | 26.9626 dB | 28.7892 dB |
-| Validation SSIM | 0.7613 | 0.8136 |
+The standalone best weights were verified to match the best weights stored in the resumable checkpoint.
 
-The training L1 loss decreased by approximately 37.10%.
+The model was trained locally using Windows 11, Python 3.11.9, PyTorch 2.15.0+cu132, Torchvision 0.29.2+cu132, CUDA runtime 13.2 and an NVIDIA GeForce RTX 4060 Laptop GPU with 8 GB VRAM. These are the recorded experiment environment versions.
 
-The best model was selected using mean validation RGB PSNR.
+## 3. Installation
 
-Two checkpoints are provided:
+Clone the repository (skip this if you already have the project files):
 
-- `checkpoints/best_model.pth` — inference-ready weights from the best epoch.
-- `checkpoints/latest_checkpoint.pth` — complete resumable training state from epoch 100, including optimizer, scheduler, history and best-model weights.
+```powershell
+git clone https://github.com/OmarSharieff/EDSR-X4-Deep-Learning-Project.git
+cd EDSR-X4-Deep-Learning-Project
+```
 
-The checkpoint consistency verification confirms that the standalone best weights and the best weights embedded in the latest checkpoint are identical.
+Create and activate a Python 3.11 virtual environment on Windows:
 
-### Training Hardware and Environment
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
 
-The completed experiment was conducted locally using VS Code and a Python virtual environment.
+Install PyTorch and Torchvision separately. For the recorded CUDA environment, with a compatible NVIDIA driver:
 
-| Component | Configuration |
-|---|---|
-| Operating system | Windows 11 |
-| Python | 3.11.9 |
-| PyTorch | 2.15.0+cu132 |
-| Torchvision | 0.29.2+cu132 |
-| CUDA runtime | 13.2 |
-| GPU | NVIDIA GeForce RTX 4060 Laptop GPU |
-| GPU memory | 8 GB |
+```powershell
+python -m pip install torch==2.15.0+cu132 torchvision==0.29.2+cu132 --index-url https://download.pytorch.org/whl/cu132
+```
 
-## 5. Experimental Results
+For other platforms, CPU-only installations or other CUDA versions, use the [official PyTorch installation selector](https://pytorch.org/get-started/locally/) to install compatible PyTorch and Torchvision builds.
 
-The trained EDSR model was evaluated against Bicubic interpolation using all 100 DIV2K validation images.
+```powershell
+python -m pip install -r requirements.txt
+python -m pip check
+python -c "import torch; print(torch.__version__); print(torch.version.cuda); print(torch.cuda.is_available())"
+```
 
-### 5.1 RGB Evaluation
+The first LPIPS evaluation may download pretrained AlexNet weights. A CUDA GPU is recommended for training and evaluation. Evaluation also supports `--device cpu`.
+
+## 4. Reproducing the experiment
+
+Run all commands from the repository root. The following commands use fresh output directories so the committed checkpoints and results are not overwritten. If a reproduction directory already contains a run, select another directory name.
+
+### 4.1 Download and verify DIV2K
+
+```powershell
+python -m scripts.download_dataset --root-dir data/DIV2K
+python -m scripts.verify_dataset --root-dir data/DIV2K
+```
+
+Alternatively, download and extract the four archives manually to the directory layout in Section 1. Use `--root-dir` on the relevant commands to point to a different dataset location.
+
+### 4.2 Train from scratch (optional)
+
+```powershell
+python -m scripts.train --config configs/edsr_x4.yaml --device cuda --epochs 100 --batch-size 16 --num-workers 0 --save-dir runs/reproduction
+```
+
+Training produces `best_model.pth`, `latest_checkpoint.pth` and `training_history.csv` in the specified run directory. The supplied best model is sufficient to reproduce evaluation without training again. Training from scratch may yield small differences depending on the software and hardware environment.
+
+### 4.3 Resume an interrupted reproduction run (optional)
+
+```powershell
+python -m scripts.train --config configs/edsr_x4.yaml --device cuda --epochs 100 --batch-size 16 --num-workers 0 --save-dir runs/reproduction --resume runs/reproduction/latest_checkpoint.pth
+```
+
+Resume from the checkpoint in the same output directory, using matching model and training settings. `--epochs` is the total target epoch count, not the number of additional epochs. The committed latest checkpoint already contains a completed 100-epoch run.
+
+### 4.4 Evaluate all 100 validation images (RGB)
+
+```powershell
+python -m scripts.evaluate_baselines --device cuda --color rgb --save-count 0 --output-dir results/reproduction/bicubic
+python -m scripts.evaluate --checkpoint checkpoints/best_model.pth --device cuda --color rgb --save-count 0 --output-dir results/reproduction/edsr
+```
+
+These commands use the submitted model. To evaluate a newly trained model instead, replace the checkpoint path with `runs/reproduction/best_model.pth` and choose new output directories.
+
+### 4.5 Evaluate luminance (Y-channel PSNR and SSIM)
+
+```powershell
+python -m scripts.evaluate_baselines --device cuda --color y --save-count 0 --output-dir results/reproduction/bicubic_y
+python -m scripts.evaluate --checkpoint checkpoints/best_model.pth --device cuda --color y --save-count 0 --output-dir results/reproduction/edsr_y
+```
+
+Each evaluation produces `per_image.csv` and `summary.csv`. LPIPS remains an RGB metric in Y-channel evaluation. `--save-count 0` disables additional generated images, not metric calculation.
+
+### 4.6 Analyze the reproduced results
+
+```powershell
+python -m scripts.analyze_results --bicubic-dir results/reproduction/bicubic --edsr-dir results/reproduction/edsr --output-dir results/reproduction/analysis
+python -m scripts.analyze_results --bicubic-dir results/reproduction/bicubic_y --edsr-dir results/reproduction/edsr_y --output-dir results/reproduction/analysis_y
+```
+
+Outputs include `per_image_gains.csv`, `gain_summary.csv` and `psnr_gain.png`. For PSNR/SSIM, a positive gain means EDSR minus Bicubic; for LPIPS, a positive gain means Bicubic minus EDSR (lower LPIPS is better).
+
+### 4.7 Generate qualitative patch comparisons
+
+```powershell
+python -m scripts.make_patches --checkpoint checkpoints/best_model.pth --device cuda --output-dir results/reproduction/patches
+```
+
+The default selected regions include examples with both large and small PSNR gains. For other regions, use the script's `--image-id`, `--x`, `--y` and `--size` options (coordinates in HR pixels).
+
+### 4.8 Run automated tests
+
+```powershell
+python -m pytest tests/ -v
+```
+
+The post-cleanup test suite passed all 45 tests. Three warnings about division by zero in PSNR are expected for identical images (MSE = 0). The one-image Bicubic CUDA smoke test also passed with LPIPS enabled.
+
+Evaluation refuses to write to non-empty output directories without `--overwrite`. Use a separate output directory for limited runs (`--limit`), LPIPS-disabled runs (`--skip-lpips`) or nonstandard border settings. Such runs are not the final benchmark.
+
+## 5. Evaluation protocol and results
+
+Both local methods use the same 100 full DIV2K validation images, the same metric implementations and the following settings:
+
+- Clamp predictions to [0, 1] and round prediction and reference to 8-bit values.
+- Remove four HR pixels from each image border.
+- Calculate PSNR and SSIM using scikit-image, with data range 1.0.
+- Gaussian SSIM: 11-pixel window, sigma 1.5, population covariance (`use_sample_covariance=False`).
+- LPIPS: AlexNet v0.1 with the pretrained ImageNet trunk and learned calibration layers; RGB inputs in [0, 1], `normalize=True`.
+- Y-channel PSNR/SSIM: limited-range BT.601 luminance; LPIPS continues to use RGB.
+- Average each metric equally across images.
+
+The local Bicubic method uses PyTorch `F.interpolate(mode="bicubic", align_corners=False)` followed by clamping, rather than MATLAB `imresize`.
+
+### 5.1 Locally measured RGB results
 
 | Method | PSNR (dB) ↑ | SSIM ↑ | LPIPS ↓ |
 |---|---:|---:|---:|
 | Bicubic | 26.8081 | 0.7552 | 0.4115 |
-| **EDSR (Ours)** | **28.7893** | **0.8136** | **0.2807** |
+| EDSR (ours) | **28.7893** | **0.8136** | **0.2807** |
+| Mean improvement | +1.9812 | +0.0584 | 0.1309 lower |
 
-EDSR achieved the following mean per-image improvements over Bicubic:
+EDSR improved all three RGB metrics on all 100 validation images. Improvements are rounded from the full-precision values in `results/analysis/gain_summary.csv`.
 
-- **PSNR:** +1.9811 dB.
-- **SSIM:** +0.0584.
-- **LPIPS:** 0.1308 lower.
+### 5.2 Locally measured Y-channel results
 
-EDSR outperformed Bicubic on all 100 validation images for each of the three metrics.
-
-### 5.2 Y-Channel Evaluation
-
-PSNR and SSIM were additionally calculated using limited-range BT.601 luminance.
-
-| Method | Y-Channel PSNR (dB) ↑ | Y-Channel SSIM ↑ |
+| Method | PSNR (dB) ↑ | SSIM ↑ |
 |---|---:|---:|
 | Bicubic | 28.2276 | 0.7775 |
-| **EDSR (Ours)** | **30.2489** | **0.8330** |
+| EDSR (ours) | **30.2489** | **0.8330** |
+| Mean improvement | +2.0213 | +0.0555 |
 
-Mean per-image improvements:
+EDSR improved both luminance metrics on all 100 images. The RGB LPIPS values are also recorded alongside these results; they are not Y-channel LPIPS measurements.
 
-- **Y-channel PSNR:** +2.0212 dB.
-- **Y-channel SSIM:** +0.0555.
+The original committed CSVs are the source for the above final evaluation values. The subsequent full evaluation audit reproduced very similar values, with minor numerical differences. The validation set is also used to select the best checkpoint, so these results are not an independent test-set estimate.
 
-EDSR outperformed Bicubic on all 100 validation images for both Y-channel metrics.
+### 5.3 Published baselines (literature only)
 
-**Important LPIPS clarification:** LPIPS is calculated using RGB images, including during Y-channel evaluation. Therefore, the LPIPS value in the Y-channel evaluation CSV is still an RGB perceptual metric, not a Y-only metric.
+The following values are reported in Lim et al. (2017), Table 3, for DIV2K validation ×4.
 
-### 5.3 Evaluation Methodology
+| Method | PSNR (dB) | SSIM | LPIPS |
+|---|---:|---:|---:|
+| Bicubic | 26.66 | 0.8521 | — |
+| A+ | 27.70 | 0.8736 | — |
+| SRCNN | 27.78 | 0.8753 | — |
+| VDSR | 28.17 | 0.8841 | — |
 
-The following evaluation protocol is applied consistently to Bicubic and EDSR:
+A+, SRCNN and VDSR were not implemented or evaluated locally. Published numbers are contextual references, not matched-protocol local measurements. Differences in interpolation, color conversion, image borders, SSIM settings and evaluation subsets may affect comparability. In particular, our RGB SSIM does not exceed the published SSIM values above; a strict across-method superiority claim is not supported. Missing LPIPS values are not treated as zeros.
 
-- Full-image ×4 inference.
-- Evaluation on the same 100 DIV2K validation images.
-- Predictions clamped to [0, 1].
-- Predictions and references quantized to 8-bit values.
-- Four HR pixels removed from each image border.
-- Per-image PSNR and SSIM calculated and averaged equally.
-- LPIPS calculated using the AlexNet v0.1 network.
+See `results/literature/lim_2017_table3.csv` and `results/literature/published_references_y.csv` for the published values and source/protocol notes. The latter also records additional literature results, including entries whose color space is unspecified.
 
-Bicubic interpolation is implemented using PyTorch's `F.interpolate(mode="bicubic", align_corners=False)`. It does not use MATLAB's `imresize` implementation.
+### 5.4 Training curves and qualitative results
 
-The validation set was also used for checkpoint selection. Therefore, these results should not be interpreted as an independent test-set estimate.
+Training curves: [L1 loss](results/figures/training_curves/training_loss.png), [validation PSNR](results/figures/training_curves/validation_psnr.png), [validation SSIM](results/figures/training_curves/validation_ssim.png), [learning rate](results/figures/training_curves/learning_rate.png).
 
-### 5.4 Published Literature Comparisons
+The curated comparisons show the LR input, Bicubic reconstruction, EDSR reconstruction and HR ground truth, with zoomed regions for visual comparison.
 
-Published A+, SRCNN and VDSR results are included as literature references only.
+![Patch comparison 0821](results/figures/patches/0821_x380_y180.png)
 
-These methods were not reimplemented or locally evaluated in this project. Their published metrics may use different evaluation protocols and should not be interpreted as directly reproduced experimental results.
+![Patch comparison 0896](results/figures/patches/0896_x420_y360.png)
 
-## 6. Training and Qualitative Visualizations
+![Patch comparison 0829](results/figures/patches/0829_x1180_y700.png)
 
-The repository includes the training curves and qualitative image comparisons generated during experimentation.
+![Patch comparison 0866](results/figures/patches/0866_x1060_y1080.png)
 
-### Training Curves
-
-**Training Loss**
-
-![Training Loss](results/figures/training_curves/training_loss.png)
-
-**Validation PSNR**
-
-![Validation PSNR](results/figures/training_curves/validation_psnr.png)
-
-**Validation SSIM**
-
-![Validation SSIM](results/figures/training_curves/validation_ssim.png)
-
-**Learning Rate**
-
-![Learning Rate](results/figures/training_curves/learning_rate.png)
-
-
-### Qualitative Reconstruction
-
-The following comparisons illustrate the low-resolution
-input, Bicubic interpolation, EDSR reconstruction and
-high-resolution ground truth.
-
-![Patch 0821](results/figures/patches/0821_x380_y180.png)
-
-![Patch 0896](results/figures/patches/0896_x420_y360.png)
-
-![Patch 0829](results/figures/patches/0829_x1180_y700.png)
-
-![Patch 0866](results/figures/patches/0866_x1060_y1080.png)
-
-
-## 7. Repository Structure
+## 6. Repository structure
 
 ```text
 EDSR-X4-Deep-Learning-Project/
-│
-├── checkpoints/
-│   ├── best_model.pth
-│   ├── latest_checkpoint.pth
-│   └── training_history.csv
-│
-├── configs/
-│   └── edsr_x4.yaml
-│
-├── data/
-│   └── README.md
-│
-├── docs/
-│   ├── architecture.md
-│   ├── evaluation_protocol.md
-│   ├── phase_7_5_validation.md
-│   └── training_protocol.md
-│
+├── checkpoints/          # Trained weights, resumable state, training history
+├── configs/              # edsr_x4.yaml
 ├── results/
-│   ├── analysis/
-│   ├── analysis_y/
-│   ├── evaluation/
-│   │   ├── bicubic/
-│   │   ├── bicubic_y/
-│   │   ├── edsr/
-│   │   └── edsr_y/
-│   ├── figures/
-│   ├── literature/
-│   └── metrics/
-│
+│   ├── analysis/         # RGB gains
+│   ├── analysis_y/       # Y-channel gains
+│   ├── evaluation/       # RGB and Y-channel per-image and summary CSVs
+│   ├── figures/          # Training curves and selected patches
+│   └── literature/       # Published reference values
 ├── scripts/
 │   ├── analyze_results.py
 │   ├── download_dataset.py
 │   ├── evaluate.py
 │   ├── evaluate_baselines.py
-│   ├── generate_figures.py
-│   ├── inspect_checkpoints.py
 │   ├── make_patches.py
 │   ├── train.py
-│   ├── verify_checkpoint_consistency.py
 │   └── verify_dataset.py
-│
 ├── src/
-│   ├── baselines/
-│   ├── datasets/
-│   ├── evaluation/
-│   ├── models/
-│   ├── training/
-│   └── utils/
-│
+│   ├── baselines/        # Bicubic interpolation
+│   ├── datasets/         # Image pairs, preprocessing, augmentation
+│   ├── evaluation/       # Metrics, evaluation, visualization
+│   ├── models/           # EDSR, residual blocks, upsampling
+│   ├── training/         # Training, optimization, checkpoints
+│   └── utils/            # Logging and reproducibility
 ├── tests/
-│
 ├── .gitignore
 ├── requirements.txt
 └── README.md
 ```
 
-## 8. Installation
+`data/DIV2K/` is created during dataset preparation. Virtual environments, the dataset and temporary reproduction outputs are not tracked.
 
-### 8.1 Clone the Repository
+## 7. Team contributions
 
-```bash
-git clone https://github.com/OmarSharieff/EDSR-X4-Deep-Learning-Project.git
+<!-- REQUIRED: Replace each placeholder with the member's actual core coding contribution. Confirm with all three team members before submission. -->
 
-cd EDSR-X4-Deep-Learning-Project
-```
-
-### 8.2 Create a Virtual Environment
-
-```bash
-python -m venv venv
-```
-
-Activate it on Windows:
-
-```powershell
-.\venv\Scripts\Activate.ps1
-```
-
-### 8.3 Install Dependencies
-
-For the tested NVIDIA CUDA environment, install PyTorch and Torchvision separately:
-
-```bash
-python -m pip install torch==2.15.0+cu132 torchvision==0.29.2+cu132 --index-url https://download.pytorch.org/whl/cu132
-```
-
-Install the remaining dependencies:
-
-```bash
-python -m pip install -r requirements.txt
-```
-
-For other operating systems or hardware, select the appropriate PyTorch installation from:
-
-https://pytorch.org/get-started/locally/
-
-### 8.4 Verify Installation
-
-```bash
-python -m pip check
-```
-
-Check GPU availability:
-
-```bash
-python -c "import torch; print(torch.__version__); print(torch.cuda.is_available()); print(torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'No CUDA GPU detected')"
-```
-
-## 9. Usage
-
-All commands should be executed from the repository root.
-
-### 9.1 Download the Dataset
-
-```bash
-python -m scripts.download_dataset --root-dir data/DIV2K
-```
-
-### 9.2 Verify the Dataset
-
-```bash
-python -m scripts.verify_dataset --root-dir data/DIV2K
-```
-
-### 9.3 Train the Model
-
-To reproduce training from scratch, use a separate output directory to avoid overwriting the submitted checkpoints:
-
-```bash
-python -m scripts.train --config configs/edsr_x4.yaml --device cuda --epochs 100 --batch-size 16 --save-dir runs/reproduction
-```
-
-### 9.4 Resume Training
-
-To resume an interrupted run, provide its latest checkpoint and the same save directory:
-
-```bash
-python -m scripts.train --config configs/edsr_x4.yaml --device cuda --epochs 100 --resume checkpoints/latest_checkpoint.pth
-```
-
-The epoch argument represents the total target number of epochs, not the number of additional epochs.
-
-### 9.5 Evaluate Bicubic
-
-```bash
-python -m scripts.evaluate_baselines
-```
-
-### 9.6 Evaluate EDSR
-
-```bash
-python -m scripts.evaluate --checkpoint checkpoints/best_model.pth
-```
-
-### 9.7 Perform Y-Channel Evaluation
-
-Bicubic:
-
-```bash
-python -m scripts.evaluate_baselines --color y --output-dir results/evaluation/bicubic_y
-```
-
-EDSR:
-
-```bash
-python -m scripts.evaluate --checkpoint checkpoints/best_model.pth --color y --output-dir results/evaluation/edsr_y
-```
-
-### 9.8 Analyze Experimental Results
-
-RGB:
-
-```bash
-python -m scripts.analyze_results --bicubic-dir results/evaluation/bicubic --edsr-dir results/evaluation/edsr --output-dir results/analysis
-```
-
-Y-channel:
-
-```bash
-python -m scripts.analyze_results --bicubic-dir results/evaluation/bicubic_y --edsr-dir results/evaluation/edsr_y --output-dir results/analysis_y
-```
-
-### 9.9 Inspect Checkpoints
-
-```bash
-python -m scripts.inspect_checkpoints
-```
-
-Verify checkpoint consistency:
-
-```bash
-python -m scripts.verify_checkpoint_consistency
-```
-
-### 9.10 Run Automated Tests
-
-```bash
-python -m pytest tests/ -v
-```
-
-## 10. Team Contributions
-
-The project was developed collaboratively by three members, with work divided across the following major areas:
-
-| Workstream | Main responsibilities |
+| Team member | Core coding and implementation contributions |
 |---|---|
-| Data Engineering and Training Pipeline | Dataset preparation, preprocessing, augmentation, DataLoader implementation and training infrastructure |
-| Model Architecture and Optimization | EDSR implementation, residual blocks, upsampling, model configuration and training optimization |
-| Baselines and Experimental Evaluation | Bicubic baseline, metric implementation, evaluation, result analysis and visualization |
+| Mohammad Omar Sharieff | [Complete with verified contributions] |
+| Syed Fahad Ali | [Complete with verified contributions] |
+| Kawtar Bidoukhach | [Complete with verified contributions] |
 
-Integration, testing, experimental review and final documentation were collaborative activities.
+## 8. Generative AI disclosure
 
-## 11. References
+<!-- REQUIRED: Complete this section using the team's actual AI usage records and course instructions. Identify AI-assisted code sections, the tool(s) used and actual prompts. Reference any separate prompt log if supplied. Do not invent prompts or attribution. -->
 
-1. Lim, B., Son, S., Kim, H., Nah, S., and Lee, K. M. (2017). Enhanced Deep Residual Networks for Single Image Super-Resolution. *CVPR Workshops*.
+[Complete before submission.]
 
-2. Timofte, R., De Smet, V., and Van Gool, L. (2014). A+: Adjusted Anchored Neighborhood Regression for Fast Super-Resolution. *ACCV*.
+## 9. References
 
-3. Kim, J., Lee, J. K., and Lee, K. M. (2016). Accurate Image Super-Resolution Using Very Deep Convolutional Networks. *CVPR*.
-
-4. Shi, W., et al. (2016). Real-Time Single Image and Video Super-Resolution Using an Efficient Sub-Pixel Convolutional Neural Network. *CVPR*.
-
-5. Zhang, R., et al. (2018). The Unreasonable Effectiveness of Deep Features as a Perceptual Metric. *CVPR*.
-
-## 12. Academic Information
-
-- **University:** Vrije Universiteit Brussel (VUB)
-- **Course:** Deep Learning
-- **Academic Year:** 2026–2027
-- **Project:** EDSR-based ×4 Single-Image Super-Resolution
-- **Team:** Mohammad Omar Sharieff, Syed Fahad Ali & Kawtar Bidoukhach
+1. Lim, B., Son, S., Kim, H., Nah, S., and Lee, K. M. (2017). Enhanced Deep Residual Networks for Single Image Super-Resolution. CVPR Workshops.
+2. Timofte, R., De Smet, V., and Van Gool, L. (2014). A+: Adjusted Anchored Neighborhood Regression for Fast Super-Resolution. ACCV.
+3. Dong, C., Loy, C. C., He, K., and Tang, X. (2016). Image Super-Resolution Using Deep Convolutional Networks. IEEE Transactions on Pattern Analysis and Machine Intelligence.
+4. Kim, J., Lee, J. K., and Lee, K. M. (2016). Accurate Image Super-Resolution Using Very Deep Convolutional Networks. CVPR.
+5. Shi, W., et al. (2016). Real-Time Single Image and Video Super-Resolution Using an Efficient Sub-Pixel Convolutional Neural Network. CVPR.
+6. Zhang, R., et al. (2018). The Unreasonable Effectiveness of Deep Features as a Perceptual Metric. CVPR.
+7. Additional literature: Anwar et al., A Deep Journey into Super-resolution: A Survey (arXiv:1904.07523); Bhardwaj et al., Collapsible Linear Blocks for Super-Efficient Super Resolution (arXiv:2103.09404).
