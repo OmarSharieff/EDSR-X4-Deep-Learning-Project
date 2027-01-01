@@ -1,38 +1,49 @@
-"""Measure Bicubic and export separately labeled literature references."""
-import argparse
-from pathlib import Path
+
+"""Evaluate Bicubic interpolation on DIV2K validation images."""
 
 from src.baselines import bicubic_upscale
-from src.baselines.a_plus import PUBLISHED_RESULT as A_PLUS
-from src.baselines.srcnn import PUBLISHED_RESULT as SRCNN
-from src.baselines.vdsr import PUBLISHED_RESULT as VDSR
 from src.evaluation import evaluate
-from src.evaluation.evaluator import write_csv
-from scripts.evaluate import parser_for_evaluation, setup, validate_run_options
+
+from scripts.evaluate import (
+    parser_for_evaluation,
+    setup,
+    validate_run_options,
+)
 
 
 def main():
+
+    # Read evaluation settings.
     args = parser_for_evaluation().parse_args()
+
+    # Set the default Bicubic output directory.
+    if args.output_dir is None:
+        if args.limit is None and not args.skip_lpips:
+            args.output_dir = (
+                "results/evaluation/bicubic_y"
+                if args.color == "y"
+                else "results/evaluation/bicubic"
+            )
+
+    # Validate settings and prepare the dataset and metrics.
     output = validate_run_options(args)
     config, loader, metrics = setup(args)
-    print(evaluate(
-        lambda lr: bicubic_upscale(lr, config["model"]["scale"]),
-        loader, metrics, "bicubic", output, args.device, args.limit, args.save_count,
-    ))
-    # Literature values are not locally measured results. Keep them outside
-    # the local evaluation directory and label their protocol limitations.
-    refs = [
-        {"method": "Bicubic", "psnr": 26.66, "ssim": 0.8521, "lpips": "",
-         "source": "Lim et al. (2017), Table 3"},
-        A_PLUS, SRCNN, VDSR,
-    ]
-    for row in refs:
-        row.update(
-            source=row.get("source") or "Lim et al. (2017), Table 3",
-            dataset="DIV2K validation, ×4 (as reported)",
-            protocol="Published result; exact metric implementation and demo-code conventions not independently reproduced",
-        )
-    write_csv("results/literature/lim_2017_table3.csv", refs)
+
+    # Evaluate Bicubic interpolation.
+    summary = evaluate(
+        lambda lr: bicubic_upscale(
+            lr, config["model"]["scale"]
+        ),
+        loader,
+        metrics,
+        "bicubic",
+        output,
+        args.device,
+        args.limit,
+        args.save_count,
+    )
+
+    print(summary)
 
 
 if __name__ == "__main__":

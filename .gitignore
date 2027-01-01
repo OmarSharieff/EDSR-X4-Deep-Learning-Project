@@ -77,3 +77,10 @@ temp/
 # Colab
 content/
 drive/
+
+# Reproduction outputs
+results/reproduction/
+
+# Automatically generated evaluation images
+results/evaluation/*/images/
+results/evaluation/*/figures/

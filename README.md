@@ -243,15 +243,21 @@ The repository includes the training curves and qualitative image comparisons ge
 
 ![Learning Rate](results/figures/training_curves/learning_rate.png)
 
+
 ### Qualitative Reconstruction
 
-The following examples illustrate the reconstructed output produced by the trained EDSR model.
+The following comparisons illustrate the low-resolution
+input, Bicubic interpolation, EDSR reconstruction and
+high-resolution ground truth.
 
-![EDSR Qualitative Comparison](results/evaluation/edsr/figures/0801.png)
+![Patch 0821](results/figures/patches/0821_x380_y180.png)
 
-Additional qualitative comparisons are available in:
+![Patch 0896](results/figures/patches/0896_x420_y360.png)
 
-`results/evaluation/edsr/figures/`
+![Patch 0829](results/figures/patches/0829_x1180_y700.png)
+
+![Patch 0866](results/figures/patches/0866_x1060_y1080.png)
+
 
 ## 7. Repository Structure
 

@@ -1,3 +1,0 @@
-method,n_images,color,border,quantization,lpips_net,psnr,ssim,lpips
-bicubic,100,rgb,4,8-bit,alex-v0.1,26.808122307354775,0.7552118983864784,0.411540504693985
-edsr,100,rgb,4,8-bit,alex-v0.1,28.789273993729346,0.8136261332035065,0.2806680939346552
