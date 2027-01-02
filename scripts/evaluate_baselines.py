@@ -12,24 +12,11 @@ from scripts.evaluate import (
 
 
 def main():
-
-    # Read evaluation settings.
     args = parser_for_evaluation().parse_args()
 
-    # Set the default Bicubic output directory.
-    if args.output_dir is None:
-        if args.limit is None and not args.skip_lpips:
-            args.output_dir = (
-                "results/evaluation/bicubic_y"
-                if args.color == "y"
-                else "results/evaluation/bicubic"
-            )
-
-    # Validate settings and prepare the dataset and metrics.
-    output = validate_run_options(args)
+    output = validate_run_options(args, method="bicubic")
     config, loader, metrics = setup(args)
 
-    # Evaluate Bicubic interpolation.
     summary = evaluate(
         lambda lr: bicubic_upscale(
             lr, config["model"]["scale"]

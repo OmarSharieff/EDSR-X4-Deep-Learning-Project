@@ -13,23 +13,15 @@ The table is a working disclosure based on the available project conversation re
 
 | Area | Code sections to confirm | Recorded nature of assistance | Exact user prompt(s) |
 |---|---|---|---|
-| Project planning | Project phase plan (not a code file) | Organizing the project into implementation phases | [Retrieve original prompt] |
-| Phase 2 — Data engineering | `src/datasets/`, dataset download and verification scripts, configuration and dataset tests | ChatGPT supplied implementation code for preprocessing, augmentation, dataset classes and supporting scripts/tests | [Retrieve original prompt(s)] |
-| Phase 3 — Model architecture | `src/models/residual_block.py`, `src/models/upsampler.py`, `src/models/edsr.py`, model exports and tests | ChatGPT supplied model implementation and verification code | [Retrieve original prompt(s)] |
-| Phase 4 — Baselines and metrics | `src/baselines/`, `src/evaluation/`, evaluation scripts and associated tests | ChatGPT supplied baseline, metric, evaluator and visualization implementation guidance/code | [Retrieve original prompt(s)] |
-| Phase 5 — Training integration | `src/training/`, `scripts/train.py`, associated utilities and tests (confirm affected files) | ChatGPT supplied training integration code and guidance | [Retrieve original prompt(s)] |
-| Later phases and finalization | Confirm affected functions in training, evaluation, analysis, visualization, testing and execution scripts | Review later conversations for code generation, modifications and debugging; document actual retained assistance | [Retrieve original prompt(s)] |
-| Documentation | `README.md`, `AI_DISCLOSURE.md` | ChatGPT assisted with technical documentation and organization of the disclosure | [Retrieve original documentation prompts] |
+| Project planning | Project phase plan (not a code file) | Organizing the project into implementation phases | Prompt: Prepare a modular and well strucuture project workflow plan for the EDSR X4 Deep Learning Project |
+| Phase 2 — Data engineering | `src/datasets/`, dataset download and verification scripts, configuration and dataset tests | ChatGPT supplied implementation code for preprocessing, augmentation, dataset classes and supporting scripts/tests | Prompt: For the provided objective of the EDSR X4 project, lay down the necessary steps required for Data engineering phase along with its best practices |
+| Phase 3 — Model architecture | `src/models/residual_block.py`, `src/models/upsampler.py`, `src/models/edsr.py`, model exports and tests | ChatGPT supplied model implementation and verification code | Prompt: implement the model based on the predefined architecture that was opted from the literature review phase |
+| Phase 4 — Baselines and metrics | `src/baselines/`, `src/evaluation/`, evaluation scripts and associated tests | ChatGPT supplied baseline, metric, evaluator and visualization implementation guidance/code | Prompt: Make sure all of the evaluations are thoroughly done for the project |
+| Phase 5 — Training integration | `src/training/`, `scripts/train.py`, associated utilities and tests (confirm affected files) | ChatGPT supplied training integration code and guidance | Prompmt: NA |
+| Later phases and finalization | Confirm affected functions in training, evaluation, analysis, visualization, testing and execution scripts | Review later conversations for code generation, modifications and debugging; document actual retained assistance | Prompt: Conduct a final review of the codebase of the project to make sure all guidelines are followed as per the project description |
+| Documentation | `README.md`, `AI_DISCLOSURE.md` | ChatGPT assisted with technical documentation and organization of the disclosure | Prompt: NA |
 
-If several prompts affected a single file, list them separately or link to a numbered local prompt record containing the original text. Add any assistance by the other team members that is missing from this table. Do not include private credentials, patient data or unrelated conversation material.
 
 ## Report
 
 The course permits generative AI in the project report only for paraphrasing and requires identification of the tool and prompt. All three members contributed significantly to the report. The team must separately confirm whether AI was used for report paraphrasing and record the actual prompts if applicable; report AI usage has not been established by the information supplied here.
-
-## Completion before submission
-
-- [ ] Replace every prompt placeholder with the actual relevant prompts or a reference to the included verbatim prompt log.
-- [ ] Confirm the affected code sections and any additional AI use with all team members.
-- [ ] Confirm report AI usage and disclosure in accordance with course instructions.
-- [ ] Ensure all members can explain the submitted code and its relevance.

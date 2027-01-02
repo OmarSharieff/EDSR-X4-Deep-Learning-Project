@@ -27,21 +27,42 @@ def parser_for_evaluation():
     return parser
 
 
-def validate_run_options(args):
+
+def validate_run_options(args, method="edsr"):
     if args.limit is not None and args.limit < 1:
         raise ValueError("--limit must be positive.")
+
     if args.border < 0:
         raise ValueError("--border cannot be negative.")
+
     if args.save_count < 0:
         raise ValueError("--save-count cannot be negative.")
-    if (args.limit is not None or args.skip_lpips) and not args.output_dir:
-        raise ValueError("Debug/limited runs must specify a separate --output-dir.")
-    output = Path(args.output_dir or "results/evaluation/edsr")
+
+    if (
+        args.limit is not None
+        or args.skip_lpips
+        or args.border != 4
+    ) and not args.output_dir:
+        raise ValueError(
+            "Debug or nonstandard evaluation runs must "
+            "specify a separate --output-dir."
+        )
+
+    suffix = "_y" if args.color == "y" else ""
+
+    output = Path(
+        args.output_dir
+        or f"results/evaluation/{method}{suffix}"
+    )
+
     if output.exists() and any(output.iterdir()) and not args.overwrite:
         raise FileExistsError(
-            f"{output} is not empty. Choose another --output-dir or pass --overwrite."
+            f"{output} is not empty. Choose another "
+            "--output-dir or pass --overwrite."
         )
+
     return output
+
 
 
 def setup(args):
