@@ -1,7 +1,7 @@
 # Generative AI disclosure — EDSR-X4
 
 **Course:** Deep Learning, Vrije Universiteit Brussel (2026–2027)  
-**Tool used:** ChatGPT (OpenAI)
+**Tool used:** VS Code, PyTorch (GPU Version), ChatGPT (OpenAI)
 
 ## Confirmed use and human review
 
