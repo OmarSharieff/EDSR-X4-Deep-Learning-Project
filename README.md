@@ -273,6 +273,7 @@ EDSR-X4-Deep-Learning-Project/
 ├── tests/
 ├── .gitignore
 ├── requirements.txt
+├── AI_DISCLOSURE.md
 └── README.md
 ```
 
@@ -280,19 +281,21 @@ EDSR-X4-Deep-Learning-Project/
 
 ## 7. Team contributions
 
-<!-- REQUIRED: Replace each placeholder with the member's actual core coding contribution. Confirm with all three team members before submission. -->
+The project was organized into three complementary technical workstreams, with shared responsibilities for integration, review and reporting.
 
-| Team member | Core coding and implementation contributions |
-|---|---|
-| Mohammad Omar Sharieff | [Complete with verified contributions] |
-| Syed Fahad Ali | [Complete with verified contributions] |
-| Kawtar Bidoukhach | [Complete with verified contributions] |
+| Team member | Primary responsibility | Contributions |
+|---|---|---|
+| Mohammad Omar Sharieff | Research, Data Engineering and Methodology | Led the literature review, adapted and simplified the EDSR architecture to suit the project constraints, defined the baseline methods and evaluation methodology, and worked on dataset preparation and data engineering. Collaborated with Syed Fahad Ali on the model architecture. |
+| Syed Fahad Ali | Model Implementation, Training and Optimization | Led the EDSR model implementation, integrated the project components, conducted preliminary testing, trained the model locally, and performed further training and implementation optimizations. |
+| Kawtar Bidoukhach | Experimental Evaluation, Performance Analysis and Visualization | Collaborated on preliminary model testing and focused on quantitative performance evaluation, comparative baseline analysis, qualitative reconstruction assessment and experimental result visualization. |
+
+All three team members contributed significantly to the report and participated in the manual review and inspection of AI-assisted code.
 
 ## 8. Generative AI disclosure
 
-<!-- REQUIRED: Complete this section using the team's actual AI usage records and course instructions. Identify AI-assisted code sections, the tool(s) used and actual prompts. Reference any separate prompt log if supplied. Do not invent prompts or attribution. -->
+The team used ChatGPT to organize the project into implementation phases and assist with code development. AI-assisted code was extensively reviewed and inspected manually by all three team members before submission. The team is responsible for the implementation, experimental results and understanding of the submitted code.
 
-[Complete before submission.]
+See [AI_DISCLOSURE.md](AI_DISCLOSURE.md) for the code sections, nature of AI assistance and prompt records. The prompt records must be completed from the original conversations before submission.
 
 ## 9. References
 
